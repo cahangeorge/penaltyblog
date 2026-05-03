@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import logging
+import multiprocessing as mp
 import os
 import sys
 import traceback
@@ -318,7 +319,8 @@ class EnsembleSampler:
         else:
             try:
                 with concurrent.futures.ProcessPoolExecutor(
-                    max_workers=self.n_cores
+                    max_workers=self.n_cores,
+                    mp_context=mp.get_context("spawn"),
                 ) as executor:
                     self.chains = list(executor.map(_worker_proxy, tasks))
             except Exception as e:

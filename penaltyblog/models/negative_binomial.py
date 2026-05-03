@@ -120,8 +120,10 @@ class NegativeBinomialGoalModel(BaseGoalsModel):
         hfa = params[-2]  # Home field advantage
         dispersion = params[-1]  # Dispersion parameter
 
-        # Note: negative_binomial_gradient computes the gradient of the negative log-likelihood,
-        # which is correct for minimization (unlike Poisson/Dixon-Coles which compute LL gradient)
+        # Note on sign convention:
+        # - negative_binomial_gradient already returns the gradient of the negative log-likelihood
+        #   (unlike Poisson/Dixon-Coles which return the log-likelihood gradient then negate in
+        #   _gradient()). No negation needed here — the sign is already correct for scipy.minimize.
         grad = negative_binomial_gradient(
             attack,
             defence,
@@ -162,7 +164,7 @@ class NegativeBinomialGoalModel(BaseGoalsModel):
         hfa = params[-2]
         dispersion = params[-1]
 
-        return compute_negative_binomial_loss(
+        loss = compute_negative_binomial_loss(
             self.goals_home,
             self.goals_away,
             self.weights,
@@ -173,6 +175,11 @@ class NegativeBinomialGoalModel(BaseGoalsModel):
             hfa,
             dispersion,
         )
+
+        if np.isnan(loss) or np.isinf(loss):
+            return 1e10
+
+        return loss
 
     def fit(
         self,

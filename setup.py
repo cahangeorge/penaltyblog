@@ -1,10 +1,20 @@
 # setup.py
 import glob
 import os
+import re
 
 import numpy as np
 from Cython.Build import cythonize
 from setuptools import Extension, find_packages, setup
+
+
+# Read version from version.py without importing the package
+def _get_version():
+    with open(os.path.join(os.path.dirname(__file__), "penaltyblog", "version.py")) as f:
+        return re.search(r'__version__\s*=\s*"([^"]+)"', f.read()).group(1)
+
+
+__version__ = _get_version()
 
 
 def find_pyx_files(package, subdir):
@@ -57,7 +67,7 @@ for pyx_path in bayes_pyx:
 
 setup(
     name="penaltyblog",
-    version="1.5.0",
+    version=__version__,
     description="Library from http://pena.lt/y/blog for scraping and modelling football (soccer) data",
     packages=find_packages(
         include=["penaltyblog", "penaltyblog.*"],

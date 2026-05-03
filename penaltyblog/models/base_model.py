@@ -231,7 +231,8 @@ class BaseGoalsModel(ABC):
             options.update(minimizer_options)
 
         with warnings.catch_warnings():
-            warnings.filterwarnings("ignore")
+            warnings.filterwarnings("error", category=scipy.optimize.OptimizeWarning)
+            warnings.filterwarnings("ignore", message=".*internal.*")
             self._res = minimize(
                 loss_function,
                 params,

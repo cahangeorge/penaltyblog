@@ -131,8 +131,12 @@ class DixonColesGoalModel(BaseGoalsModel):
         hfa = params[-2]  # Home field advantage
         rho = params[-1]  # Dixon-Coles rho adjustment
 
-        # Note: dixon_coles_gradient computes the gradient of the log-likelihood,
-        # but we're minimizing the negative log-likelihood, so we negate the gradient
+        # Note on sign convention:
+        # - poisson_gradient / dixon_coles_gradient compute the gradient of the log-likelihood
+        #   (not negative log-likelihood). They expect to be negated downstream.
+        # - _loss_function (below) returns the negative log-likelihood for scipy.minimize.
+        # - Therefore we negate the gradient here so it points in the direction of
+        #   decreasing negative log-likelihood (i.e. the minimization direction).
         return -dixon_coles_gradient(
             attack,
             defence,
