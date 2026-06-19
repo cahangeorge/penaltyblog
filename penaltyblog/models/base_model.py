@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import OptimizeWarning, minimize
 
 from penaltyblog.models.custom_types import (
     GoalInput,
@@ -231,7 +231,7 @@ class BaseGoalsModel(ABC):
             options.update(minimizer_options)
 
         with warnings.catch_warnings():
-            warnings.filterwarnings("error", category=scipy.optimize.OptimizeWarning)
+            warnings.filterwarnings("error", category=OptimizeWarning)
             warnings.filterwarnings("ignore", message=".*internal.*")
             self._res = minimize(
                 loss_function,
