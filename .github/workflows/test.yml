@@ -1,7 +1,12 @@
 name: Test on Multiple OS
 
 on:
-  # push:
+  push:
+    branches:
+      - platform
+  pull_request:
+    branches:
+      - platform
   workflow_dispatch:
 
 jobs:
