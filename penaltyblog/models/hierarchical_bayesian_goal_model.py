@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import numpy as np
 import pandas as pd
@@ -33,7 +33,7 @@ class HierarchicalBayesianGoalModel(BayesianGoalModel):
 
     def fit(
         self,
-        minimizer_options: dict = None,
+        minimizer_options: Optional[dict] = None,
         n_samples: int = 3000,
         burn: int = 1500,
         n_chains: int = 4,
@@ -61,6 +61,7 @@ class HierarchicalBayesianGoalModel(BayesianGoalModel):
             "goals_home": self.goals_home,
             "goals_away": self.goals_away,
             "weights": self.weights,
+            "neutral_venue": self.neutral_venue,
             "n_teams": self.n_teams,
         }
 
@@ -88,6 +89,7 @@ class HierarchicalBayesianGoalModel(BayesianGoalModel):
 
         self._params = np.mean(self.trace, axis=0)
         self.fitted = True
+        self._zero_home_advantage_if_all_neutral()
 
     def _generate_hierarchical_starts(
         self, n_walkers: int, mle_params: np.ndarray

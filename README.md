@@ -50,6 +50,10 @@ Take your football analytics and betting strategy to the next level with **penal
 pip install penaltyblog
 ```
 
+## Agent Support
+
+If you are using a coding agent such as Claude Code, Cursor, or Copilot, the repository includes a skill file at [`.claude/skills/penaltyblog/SKILL.md`](.claude/skills/penaltyblog/SKILL.md) that gives your agent full context about the penaltyblog API. The file is self-contained and covers all public modules — no additional files are needed.
+
 ## 🚀 Quick Start - Try it Now!
 
 Run these examples directly in your browser (no installation required):
@@ -63,6 +67,8 @@ Run these examples directly in your browser (no installation required):
 | **Create Interactive Charts**         | Create your own interactive football vizualisations                      | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1xFfIdvmbFcjHlS_2eHEu3NxD-xLNrbpY?usp=sharing) |
 | **Work Directly With Statsbomb Data** | Connect directly to Statsbomb's API, including their free open data sets | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1xFfIdvmbFcjHlS_2eHEu3NxD-xLNrbpY?usp=sharing) |
 | **Calculate Implied Probabilities**   | Calculate implied probabilities from bookmaker's odds                    | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1o-tOetyWmSY_1WczN8WhWsl62Uz5T65F?usp=sharing) |
+| **Calculate Expected Threat (xT)**  | Calculate xT from event data                    | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1SkATMMFEFbKdYKBjkcAFKmT2I46SWNf0?usp=sharing) |
+
 
 ## Documentation
 
