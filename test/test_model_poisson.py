@@ -39,6 +39,58 @@ def test_poisson_model(fixtures):
 
 
 @pytest.mark.local
+def test_poisson_model_accepts_read_only_pandas_slice():
+    goals_home_source = np.array([2, 9, 1, 8, 3, 7, 1, 6, 2, 5, 0, 4])
+    goals_away_source = np.array([1, 9, 0, 8, 1, 7, 0, 6, 1, 5, 2, 4])
+    weights_source = np.array(
+        [1.0, 9.0, 1.5, 8.0, 2.0, 7.0, 1.0, 6.0, 1.5, 5.0, 2.0, 4.0]
+    )
+    neutral_venue_source = np.array([0, 9, 1, 8, 0, 7, 1, 6, 0, 5, 1, 4])
+    teams_home_source = np.array(
+        ["A", "X", "B", "X", "C", "X", "D", "X", "A", "X", "B", "X"]
+    )
+    teams_away_source = np.array(
+        ["B", "X", "C", "X", "D", "X", "A", "X", "C", "X", "D", "X"]
+    )
+
+    goals_home = goals_home_source[::2]
+    goals_away = goals_away_source[::2]
+    weights = weights_source[::2]
+    neutral_venue = neutral_venue_source[::2]
+    teams_home = teams_home_source[::2]
+    teams_away = teams_away_source[::2]
+    for values in (goals_home, goals_away, weights, neutral_venue):
+        values.setflags(write=False)
+
+    clf = pb.models.PoissonGoalsModel(
+        goals_home,
+        goals_away,
+        teams_home,
+        teams_away,
+        weights,
+        neutral_venue,
+    )
+
+    for values in (goals_home, goals_away, weights, neutral_venue):
+        assert not values.flags.c_contiguous
+        assert not values.flags.writeable
+
+    for normalized, dtype, values in (
+        (clf.goals_home, np.dtype("l"), [2, 1, 3, 1, 2, 0]),
+        (clf.goals_away, np.dtype("l"), [1, 0, 1, 0, 1, 2]),
+        (clf.weights, np.dtype(np.double), [1.0, 1.5, 2.0, 1.0, 1.5, 2.0]),
+        (clf.neutral_venue, np.dtype("l"), [0, 1, 0, 1, 0, 1]),
+    ):
+        assert normalized.dtype == dtype
+        assert normalized.flags.c_contiguous
+        assert normalized.flags.writeable
+        np.testing.assert_array_equal(normalized, values)
+
+    clf.fit()
+    assert clf.fitted
+
+
+@pytest.mark.local
 def test_poisson_minimizer_options(fixtures):
     df = fixtures
     clf = pb.models.PoissonGoalsModel(

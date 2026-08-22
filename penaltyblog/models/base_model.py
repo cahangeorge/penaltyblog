@@ -44,7 +44,7 @@ def _coerce_neutral_venue(neutral_venue, n: int) -> np.ndarray:
     dtype = _get_cython_long_dtype()
     if neutral_venue is None:
         return np.zeros(n, dtype=dtype, order="C")
-    arr = np.asarray(neutral_venue, dtype=dtype, order="C")
+    arr = np.require(neutral_venue, dtype=dtype, requirements=["C", "W"])
     if len(arr) != n:
         raise ValueError(
             "neutral_venue array must have the same length as the number of matches."
@@ -111,8 +111,12 @@ class BaseGoalsModel(ABC):
         """
         # Use platform-specific integer type for Cython compatibility
         cython_long_dtype = _get_cython_long_dtype()
-        self.goals_home = np.asarray(goals_home, dtype=cython_long_dtype, order="C")
-        self.goals_away = np.asarray(goals_away, dtype=cython_long_dtype, order="C")
+        self.goals_home = np.require(
+            goals_home, dtype=cython_long_dtype, requirements=["C", "W"]
+        )
+        self.goals_away = np.require(
+            goals_away, dtype=cython_long_dtype, requirements=["C", "W"]
+        )
         self.teams_home = np.asarray(teams_home, dtype=str, order="C")
         self.teams_away = np.asarray(teams_away, dtype=str, order="C")
 
@@ -121,7 +125,7 @@ class BaseGoalsModel(ABC):
         if weights is None:
             self.weights = np.ones(n_matches, dtype=np.double, order="C")
         else:
-            self.weights = np.asarray(weights, dtype=np.double, order="C")
+            self.weights = np.require(weights, dtype=np.double, requirements=["C", "W"])
             if len(self.weights) != n_matches:
                 raise ValueError(
                     "Weights array must have the same length as the number of matches."
